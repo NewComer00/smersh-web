@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="theme-color" content="#000000" />
+    <title>U-chan: SMERSH v0.1.</title>
+    <link rel="icon" type="image/png" href="assets/point.png" />
+    <link rel="stylesheet" href="css/style.css" />
+  </head>
+  <body>
+    <svg class="svg-filters" aria-hidden="true" focusable="false">
+      <defs>
+        <!-- 0x4a9d93 SetColor(255,0,0) before DrawImage(but1): multiply RGB by red. -->
+        <filter id="red-tint" color-interpolation-filters="sRGB">
+          <feColorMatrix type="matrix" values="1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0" />
+        </filter>
+      </defs>
+    </svg>
+
+    <main class="stage" id="stage">
+      <!-- Original 512x512 client area, drawn in native pixel coordinates. -->
+      <div class="screen" id="screen" aria-label="U-chan: SMERSH">
+        <!-- Cover/title screen (shown at launch; any key or click continues). -->
+        <img class="layer cover-layer" id="cover" src="assets/cover.jpg" alt="" hidden draggable="false" />
+        <!-- Auto-transition splash after the cover: fixed short dwell, non-interactive. -->
+        <img class="layer interlude-layer" id="interlude" src="assets/smersh.jpg" alt="" hidden draggable="false" />
+
+        <!-- 0x4a7f40 loading texts: green at (0,0), (0,11) ... (0,55). -->
+        <div class="loading-lines" id="loading-lines" aria-hidden="true"></div>
+
+        <!-- Board mode: back.jpg + 8x8 marks/clues + but1.png. -->
+        <img class="layer board-bg" id="board-bg" src="assets/back.jpg" alt="" draggable="false" />
+        <div class="board-ui" id="board-ui" aria-hidden="true">
+          <div class="cell-hover" id="cell-hover" hidden></div>
+          <div class="marks" id="marks"></div>
+          <div class="clues" id="clues"></div>
+          <img class="destroy-btn" id="destroy-btn" src="assets/but1.png" alt="" draggable="false" />
+          <div class="destroy-label" id="destroy-label" aria-hidden="true"><span class="line1" id="destroy-line1"></span><span class="line2" id="destroy-line2"></span></div>
+          <div class="footer-caption" id="footer-caption" aria-hidden="true">
+            <div class="footer-line footer-line1" id="footer-line1"></div>
+            <div class="footer-line footer-line2" id="footer-line2"></div>
+          </div>
+        </div>
+
+        <!-- Character layer: story dialogues, Space full view and stage crossfades. -->
+        <img class="layer scene" id="scene-old" alt="" draggable="false" />
+        <img class="layer scene transition" id="scene-new" alt="" draggable="false" hidden />
+        <img class="eyes" id="eyes" src="assets/e0.png" alt="" draggable="false" />
+
+        <!-- tgame.png panel overlay for FUN_004ab303 story dialogues. -->
+        <img class="layer dialogue-panel" id="dialogue-panel" src="assets/tgame.png" alt="" hidden draggable="false" />
+
+        <!-- Win/fail result overlay: shadow rect at (62,138), image at (56,126), text rendered in DOM. -->
+        <div class="result-shadow" id="result-shadow" hidden></div>
+        <img class="result-img" id="result-img" alt="" hidden draggable="false" />
+        <div class="result-word" id="result-word" hidden aria-hidden="true"></div>
+
+        <!-- Loss reveal caption drawn at (170,15); spy clues turn red. -->
+        <div class="reveal-caption" id="reveal-caption" hidden></div>
+
+        <!-- Code-drawn Max2D text: intro/black at (22,230), story at (22,410). -->
+        <div class="message" id="message" aria-live="polite" hidden></div>
+
+        <!-- F1 help: clean illustration background + DOM/SVG boxes, labels, leader lines and yellow 2. -->
+        <img class="layer help-layer" id="help-layer" src="assets/help.jpg" alt="" hidden draggable="false" />
+        <div class="layer help-overlay" id="help-overlay" hidden aria-hidden="true">
+          <svg class="help-lines" viewBox="0 0 512 512" focusable="false">
+            <line x1="325" y1="40" x2="75" y2="85" />
+            <line x1="325" y1="41" x2="127" y2="134" />
+            <line x1="326" y1="42" x2="225" y2="186" />
+            <line x1="47" y1="322" x2="113" y2="150" />
+            <!-- spy dots drawn over the line ends, as in the original -->
+            <circle cx="74.7" cy="85.3" r="9.3" />
+            <circle cx="127.3" cy="134" r="9.3" />
+            <circle cx="225" cy="186.2" r="9.3" />
+            <rect x="326" y="21" width="94" height="37" />
+            <rect x="7" y="321" width="176" height="106" />
+            <rect x="198" y="281" width="309" height="219" />
+          </svg>
+          <div class="help-text help-spies" id="help-spies"></div>
+          <div class="help-text help-sensor" id="help-sensor"></div>
+          <div class="help-legend" id="help-legend"></div>
+          <div class="help-number" aria-hidden="true">2</div>
+        </div>
+
+        <!-- Cover only: three language flags (USSR, USA, China) in a horizontal row at the top-right. -->
+        <div class="cover-languages" id="cover-languages" role="group" aria-label="Language" hidden>
+          <button type="button" class="cover-flag active" id="cover-flag-ru" data-locale="ru" aria-label="Русский" aria-pressed="true">
+            <img class="cover-flag-img" src="flags/ussr.png" alt="" draggable="false" />
+          </button>
+          <button type="button" class="cover-flag" id="cover-flag-en" data-locale="en" aria-label="English" aria-pressed="false">
+            <img class="cover-flag-img" src="flags/usa.png" alt="" draggable="false" />
+          </button>
+          <button type="button" class="cover-flag" id="cover-flag-zh-CN" data-locale="zh-CN" aria-label="简体中文" aria-pressed="false">
+            <img class="cover-flag-img" src="flags/china.png" alt="" draggable="false" />
+          </button>
+        </div>
+
+        <!-- Cover only: render() moves the settings #controls into this slot; the gallery
+             button sits directly above the difficulty UI. -->
+        <div class="title-settings" id="title-settings" hidden>
+          <button type="button" class="cover-gallery-btn" id="cover-gallery-btn" hidden></button>
+        </div>
+
+        <!-- Cover only: artist credit fixed in the bottom-left corner. -->
+        <div class="cover-credit" id="cover-credit" hidden>© Художник-кун</div>
+
+        <!-- Browser fallback for native ESC exit(0). -->
+        <div class="exited-layer" id="exited-layer" hidden>
+          <div class="exited-title" id="exited-title"></div>
+          <div class="exited-hint" id="exited-hint"></div>
+        </div>
+      </div>
+
+      <!-- Phone-only shortcut cluster (no title): X exit top-left; eye (U-chan) beside help top-right. -->
+      <div class="shortcut-keys" id="shortcut-keys" hidden>
+        <button type="button" class="key icon eye" id="shortcut-look">
+          <span class="key-eye" aria-hidden="true">👁</span>
+        </button>
+        <button type="button" class="key icon" id="shortcut-help">
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <circle cx="12" cy="12" r="9" />
+            <path d="M9.3 9.3a2.8 2.8 0 1 1 4.5 2.1c-.9.7-1.8 1.1-1.8 2.4" />
+            <circle class="dot" cx="12" cy="17.2" r="1" />
+          </svg>
+        </button>
+        <button type="button" class="key icon" id="shortcut-exit">
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d="M6 6l12 12M18 6L6 18" />
+          </svg>
+        </button>
+      </div>
+      <!-- Black fade-to/from-black layer over the whole stage (cover -> splash -> game). -->
+      <div class="fade-black" id="fade-black" hidden aria-hidden="true"></div>
+    </main>
+
+    <!-- Transient browser-style toast for phone-only hints (auto-dismiss). -->
+    <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+    <!-- Password-protected CG gallery overlay (cover entry only; does not modify game content). -->
+    <div class="gallery-layer" id="gallery-layer" hidden data-view="password">
+      <form class="gallery-password" id="gallery-password-form" novalidate>
+        <div class="gallery-password-frame" id="gallery-password-frame">
+          <div class="gallery-password-controls" id="gallery-password-controls">
+            <input id="gallery-password-input" type="password" autocomplete="off" spellcheck="false" />
+            <button type="submit" class="gallery-btn gallery-enter" id="gallery-password-submit"></button>
+            <button type="button" class="gallery-btn gallery-back" id="gallery-password-back"></button>
+          </div>
+        </div>
+      </form>
+      <div class="gallery-grid-view" id="gallery-grid-view" hidden>
+        <header class="gallery-header">
+          <button type="button" class="gallery-btn" id="gallery-grid-back"></button>
+          <h2 id="gallery-grid-title"></h2>
+          <span class="gallery-header-spacer" aria-hidden="true"></span>
+        </header>
+        <div class="gallery-grid" id="gallery-grid"></div>
+      </div>
+      <div class="gallery-viewer" id="gallery-viewer" hidden>
+        <div class="gallery-viewer-top">
+          <button type="button" class="gallery-btn" id="gallery-viewer-back"></button>
+          <span id="gallery-viewer-title"></span>
+        </div>
+        <div class="gallery-stage" id="gallery-stage">
+          <div class="gallery-cg-wrap" id="gallery-cg-wrap">
+            <img class="gallery-cg" id="gallery-cg" alt="" draggable="false" />
+            <img class="gallery-cg-eyes" id="gallery-cg-eyes" src="assets/e0.png" alt="" draggable="false" />
+          </div>
+        </div>
+        <div class="gallery-viewer-nav">
+          <button type="button" class="gallery-btn gallery-nav-btn" id="gallery-viewer-prev">&#8249;</button>
+          <span id="gallery-viewer-count"></span>
+          <button type="button" class="gallery-btn gallery-nav-btn" id="gallery-viewer-next">&#8250;</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Original browser settings controls outside the 512x512 playfield (cf. smersh.cfg);
+         render() moves #controls into #title-settings while the cover is shown. -->
+    <div class="controls-dock" id="controls-dock" hidden>
+      <footer class="controls" id="controls">
+        <label class="control">
+          <span id="label-difficulty"></span>
+          <select id="difficulty" aria-labelledby="label-difficulty"></select>
+        </label>
+        <label class="control checkbox">
+          <input type="checkbox" id="skip-intro" />
+          <span id="label-skip"></span>
+        </label>
+        <label class="control language-control" id="language-control">
+          <span id="label-language"></span>
+          <select id="locale" aria-label="Language"></select>
+        </label>
+      </footer>
+    </div>
+
+    <script src="js/logic.js"></script>
+    <script src="js/i18n.js"></script>
+    <script src="js/app.js"></script>
+  </body>
+</html>
