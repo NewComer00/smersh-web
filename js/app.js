@@ -17,7 +17,7 @@
   const GALLERY_PASSWORD = "IDIDITFORLULZ"; // final game password
   const GALLERY_ITEMS = SCENES.map((src, i) => ({ src, thumb: src, label: `CG ${i + 1}` }));
   const ASSETS = [
-    "assets/cover.jpg", "assets/smersh.jpg", "assets/1197877959723.jpg",
+    "assets/cover.jpg", "assets/smersh.jpg",
     "assets/back.jpg", "assets/help.jpg", "assets/but1.png",
     "assets/e0.png", "assets/e1.png", "assets/e2.png",
     ...SCENES, "assets/tgame.png", "assets/win.jpg", "assets/fail.jpg",
@@ -28,6 +28,7 @@
     stage: document.getElementById("stage"),
     screen: document.getElementById("screen"),
     loadingLines: document.getElementById("loading-lines"),
+    bootProgress: document.getElementById("boot-progress"),
     boardBg: document.getElementById("board-bg"),
     boardUi: document.getElementById("board-ui"),
     marks: document.getElementById("marks"),
@@ -660,8 +661,9 @@
     el.shortcutHelp.hidden = !(mode === "board" || mode === "help");
 
     // Loading lines (0x4a7f40) are visible on boot and on the first intro screen.
-    const loadingOn = mode === "boot" || (mode === "intro" && ui.loadingVisible);
+    const loadingOn = mode === "intro" && ui.loadingVisible;
     el.loadingLines.hidden = !loadingOn;
+    el.bootProgress.hidden = !(mode === "boot" && !bootedOnce);
     if (loadingOn) renderLoadingLines();
 
     // Board under normal play, result overlay animation and loss reveal.
@@ -1155,8 +1157,13 @@
         document.fonts.load('700 30px B2'),
       ]).catch(() => {});
     } catch (_) { /* FontFaceSet unavailable */ }
-    const timeout = new Promise((resolve) => window.setTimeout(resolve, 5000));
-    assetsPromise = Promise.race([Promise.all([...images, fonts]), timeout]);
+    const timeout = new Promise((resolve) => window.setTimeout(resolve, 30000));
+    const tasks = [...images, fonts];
+    let done = 0;
+    tasks.forEach((task) => task.then(() => {
+      el.bootProgress.value = ++done / tasks.length;
+    }));
+    assetsPromise = Promise.race([Promise.all(tasks), timeout]);
     return assetsPromise;
   }
 

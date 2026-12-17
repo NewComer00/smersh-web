@@ -30,10 +30,11 @@
 
         <!-- 0x4a7f40 loading texts: green at (0,0), (0,11) ... (0,55). -->
         <div class="loading-lines" id="loading-lines" aria-hidden="true"></div>
+        <progress class="boot-progress" id="boot-progress" max="1" value="0" hidden></progress>
 
         <!-- Board mode: back.jpg + 8x8 marks/clues + but1.png. -->
-        <img class="layer board-bg" id="board-bg" src="assets/back.jpg" alt="" draggable="false" />
-        <div class="board-ui" id="board-ui" aria-hidden="true">
+        <img class="layer board-bg" id="board-bg" hidden src="assets/back.jpg" alt="" draggable="false" />
+        <div class="board-ui" id="board-ui" hidden aria-hidden="true">
           <div class="cell-hover" id="cell-hover" hidden></div>
           <div class="marks" id="marks"></div>
           <div class="clues" id="clues"></div>
@@ -46,9 +47,9 @@
         </div>
 
         <!-- Character layer: story dialogues, Space full view and stage crossfades. -->
-        <img class="layer scene" id="scene-old" alt="" draggable="false" />
+        <img class="layer scene" id="scene-old" hidden alt="" draggable="false" />
         <img class="layer scene transition" id="scene-new" alt="" draggable="false" hidden />
-        <img class="eyes" id="eyes" src="assets/e0.png" alt="" draggable="false" />
+        <img class="eyes" id="eyes" hidden src="assets/e0.png" alt="" draggable="false" />
 
         <!-- tgame.png panel overlay for FUN_004ab303 story dialogues. -->
         <img class="layer dialogue-panel" id="dialogue-panel" src="assets/tgame.png" alt="" hidden draggable="false" />

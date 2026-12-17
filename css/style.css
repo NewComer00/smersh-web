@@ -74,6 +74,16 @@ body {
   z-index: 20;
   pointer-events: none;
 }
+.boot-progress {
+  position: absolute; left: 146px; top: 252px; z-index: 21;
+  width: 220px; height: 8px;
+  appearance: none; -webkit-appearance: none;
+  border: 1px solid rgb(160, 32, 240); background: #000;
+}
+.boot-progress::-webkit-progress-bar { background: #000; }
+.boot-progress::-webkit-progress-value { background: rgb(160, 32, 240); }
+.boot-progress::-moz-progress-bar { background: rgb(160, 32, 240); }
+
 .loading-line {
   position: absolute;
   left: 1px;
